@@ -1,0 +1,27 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Pedidos | Dhely</title>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet"><style>
+:root{color-scheme:dark;--bg:#191512;--card:#26201b;--ink:#fbf3e4;--mute:#c4b5a0;--gold:#f7b32b;--red:#c92a1f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;line-height:1.15;margin:0}
+main{max-width:980px;margin:auto;padding:24px 16px}
+button,input,textarea,select{font:inherit;border-radius:10px}button{border:0;background:var(--gold);color:#1d1205;font-weight:800;padding:10px 16px;cursor:pointer}
+input,textarea,select{width:100%;background:var(--bg);color:var(--ink);border:1px solid #5a4c3e;padding:12px;margin-top:10px}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.p{background:var(--card);border-radius:14px;padding:16px;margin-top:14px;border-left:8px solid var(--gold)}.p.Nuevo{border-color:var(--red)}.p.Entregado{opacity:.6;border-color:#1f9d4d}.p div{white-space:pre-line;margin:8px 0}.p button{margin:4px 8px 0 0}form{max-width:360px}</style></head><body><main><h1>Pedidos de Dhely</h1>
+<form id="f"><input id="c" type="email" placeholder="Correo" required><input id="k" type="password" placeholder="Contraseña" required><p><button>Entrar</button></p></form>
+<p id="msg"></p><div id="l"></div></main><script src="config.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script>
+const $=i=>document.getElementById(i);let au,ct,off;
+if(!FIREBASE.projectId)$('msg').textContent='Falta configurar Firebase en config.js';else{
+firebase.initializeApp(FIREBASE);const auth=firebase.auth(),db=firebase.firestore();
+$('f').onsubmit=e=>{e.preventDefault();au=au||new AudioContext();auth.signInWithEmailAndPassword($('c').value,$('k').value).catch(()=>$('msg').textContent='Correo o contraseña incorrectos')};
+const beep=()=>{if(!au)return;const o=au.createOscillator();o.connect(au.destination);o.frequency.value=880;o.start();o.stop(au.currentTime+.5)};
+auth.onAuthStateChanged(u=>{if(off)off();$('f').hidden=!!u;if(!u)return;let first=true;
+off=db.collection('pedidos').orderBy('fecha','desc').limit(100).onSnapshot(s=>{
+if(!first&&s.docChanges().some(x=>x.type==='added'))beep();first=false;
+const hoy=new Date().toDateString();let v=0;$('l').replaceChildren(...s.docs.map(d=>{const p=d.data(),el=document.createElement('section');el.className='p '+p.estado;
+if(p.estado==='Entregado'&&new Date(p.fecha).toDateString()===hoy)v+=p.total;
+const h=document.createElement('h3');h.textContent=p.nombre+' · $'+p.total+' · '+p.estado;
+const t=document.createElement('div');t.textContent=[new Date(p.fecha).toLocaleString('es-MX'),...p.items.map(x=>x.c+' x '+x.n),p.tipo+(p.dir?': '+p.dir:''),p.nota&&'Notas: '+p.nota].filter(Boolean).join('\n');
+el.append(h,t,...['Preparando','Entregado'].map(n=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>d.ref.update({estado:n});return b}));return el}));
+$('msg').textContent='Vendido hoy (entregados): $'+v},()=>$('msg').textContent='Esta cuenta no tiene permiso para ver los pedidos')})}
+</script></body></html>
