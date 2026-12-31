@@ -33,7 +33,7 @@ $('res').textContent=items().map(x=>x.c+' x '+x.n).join(', ')||'Agrega productos
 $('f').onsubmit=e=>{e.preventDefault();if(!total())return alert('Agrega al menos un producto');
 if($('tipo').value==='A domicilio'&&!$('dir').value.trim())return alert('Escribe tu dirección');
 const p={nombre:$('nom').value.trim(),tipo:$('tipo').value,dir:$('dir').value.trim(),nota:$('nota').value.trim(),items:items(),total:total(),estado:'Nuevo',fecha:Date.now()};
-if(db)db.collection('pedidos').add(p).catch(console.error);
+if(db)db.collection('pedidos_dhely').add(p).catch(console.error);
 const t=['Pedido de '+p.nombre,...p.items.map(x=>x.c+' x '+x.n+' ($'+x.s+')'),'Total: $'+p.total,p.tipo+(p.dir?': '+p.dir:''),p.nota&&'Notas: '+p.nota].filter(Boolean).join('\n');
 window.open('https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent(t),'_blank')};
 const h=+new Intl.DateTimeFormat('en-US',{hour:'numeric',hourCycle:'h23',timeZone:'America/Mexico_City'}).format(new Date());

@@ -8,15 +8,15 @@ button,input,textarea,select{font:inherit;border-radius:10px}button{border:0;bac
 input,textarea,select{width:100%;background:var(--bg);color:var(--ink);border:1px solid #5a4c3e;padding:12px;margin-top:10px}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
 .p{background:var(--card);border-radius:14px;padding:16px;margin-top:14px;border-left:8px solid var(--gold)}.p.Nuevo{border-color:var(--red)}.p.Entregado{opacity:.6;border-color:#1f9d4d}.p div{white-space:pre-line;margin:8px 0}.p button{margin:4px 8px 0 0}form{max-width:360px}</style></head><body><main><h1>Pedidos de Dhely</h1>
-<form id="f"><input id="c" type="email" placeholder="Correo" required><input id="k" type="password" placeholder="Contraseña" required><p><button>Entrar</button></p></form>
+<form id="f"><input id="c" type="email" placeholder="Correo" required><input id="k" type="password" placeholder="Contraseña" required><label style="display:block;margin-top:10px"><input type="checkbox" style="width:auto;margin:0 8px 0 0" onchange="document.getElementById('k').type=this.checked?'text':'password'">Ver contraseña</label><p><button>Entrar</button></p></form>
 <p id="msg"></p><div id="l"></div></main><script src="config.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script>
 const $=i=>document.getElementById(i);let au,ct,off;
 if(!FIREBASE.projectId)$('msg').textContent='Falta configurar Firebase en config.js';else{
 firebase.initializeApp(FIREBASE);const auth=firebase.auth(),db=firebase.firestore();
-$('f').onsubmit=e=>{e.preventDefault();au=au||new AudioContext();auth.signInWithEmailAndPassword($('c').value,$('k').value).catch(()=>$('msg').textContent='Correo o contraseña incorrectos')};
+$('f').onsubmit=e=>{e.preventDefault();au=au||new AudioContext();auth.signInWithEmailAndPassword($('c').value,$('k').value).catch(x=>$('msg').textContent='No se pudo entrar: '+x.code)};
 const beep=()=>{if(!au)return;const o=au.createOscillator();o.connect(au.destination);o.frequency.value=880;o.start();o.stop(au.currentTime+.5)};
 auth.onAuthStateChanged(u=>{if(off)off();$('f').hidden=!!u;if(!u)return;let first=true;
-off=db.collection('pedidos').orderBy('fecha','desc').limit(100).onSnapshot(s=>{
+off=db.collection('pedidos_dhely').orderBy('fecha','desc').limit(100).onSnapshot(s=>{
 if(!first&&s.docChanges().some(x=>x.type==='added'))beep();first=false;
 const hoy=new Date().toDateString();let v=0;$('l').replaceChildren(...s.docs.map(d=>{const p=d.data(),el=document.createElement('section');el.className='p '+p.estado;
 if(p.estado==='Entregado'&&new Date(p.fecha).toDateString()===hoy)v+=p.total;
