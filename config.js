@@ -1,5 +1,5 @@
 // 1) WhatsApp del negocio con 52, ej. "527441234567"
-const WHATSAPP = "";
+const WHATSAPP = "527442411773";
 // 2) Pega aquí la configuración de tu proyecto Firebase
 const FIREBASE = {
   apiKey: "AIzaSyA2AnEC5HlviIrrjOSvHUGzAnd-8l6aIRw",
